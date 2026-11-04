@@ -1,0 +1,40 @@
+{/* <div className="categorie-section">
+        <h3>Categories</h3>
+        <a href="#">See All</a>
+    </div>
+    <div className="food-categorie">
+        <div className="food-catrgorie-card">
+<div className="food-image">
+    <img src="./veg-minithali.png" alt="" />
+</div>
+<p>All</p>
+</div>
+
+<div className="food-catrgorie-card">
+<div className="food-image">
+    <img src="./breakfast.png" alt="" />
+</div>
+<p className='breakfast'>Breakfast</p>
+</div>
+
+<div className="food-catrgorie-card">
+<div className="food-image">
+    <img src="./lunch.png" alt="" />
+</div>
+<p>Lunch</p>
+</div>
+
+<div className="food-catrgorie-card">
+<div className="food-image">
+    <img src="./fry-rice.jpg" alt="" />
+</div>
+<p>Dinner</p>
+</div>
+
+<div className="food-catrgorie-card">
+<div className="food-image">
+    <img src="./special.jpg" alt="" />
+</div>
+<p>Special</p>
+</div>
+    </div> */}

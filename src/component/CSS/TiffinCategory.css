@@ -1,0 +1,240 @@
+.tiffin-category-section {
+
+    width: 100%;
+
+    padding: 18px 12px 20px;
+
+    background: #fffaf5;
+
+    overflow: hidden;
+}
+
+
+/* ==============================
+   HEADING
+============================== */
+
+.tiffin-category-heading {
+
+    padding: 0 12px;
+
+    margin-bottom: 14px;
+}
+
+
+.tiffin-category-heading span {
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.8px;
+
+    color: #f47721;
+}
+
+
+.tiffin-category-heading h2 {
+
+    margin: 3px 0 0;
+
+    font-size: 20px;
+
+    font-weight: 800;
+
+    color: #171717;
+}
+
+
+/* ==============================
+   SLIDER
+============================== */
+
+.tiffin-category-slider {
+
+    display: flex;
+
+    gap: 14px;
+
+    overflow-x: auto;
+
+    padding: 5px 16px 12px;
+
+    scroll-behavior: smooth;
+
+    scroll-snap-type: x mandatory;
+
+    -webkit-overflow-scrolling: touch;
+
+    scrollbar-width: none;
+}
+
+
+.tiffin-category-slider::-webkit-scrollbar {
+
+    display: none;
+}
+
+
+/* ==============================
+   CATEGORY
+============================== */
+
+.tiffin-category-item {
+
+    flex: 0 0 72px;
+
+    width: 72px;
+
+    border: none;
+
+    background: transparent;
+
+    padding: 0;
+
+    cursor: pointer;
+
+    text-align: center;
+
+    scroll-snap-align: start;
+
+    transition: 0.25s ease;
+}
+
+
+/* ==============================
+   IMAGE
+============================== */
+
+.tiffin-category-image {
+
+    width: 68px;
+
+    height: 68px;
+
+    margin: auto;
+
+    border-radius: 50%;
+
+    overflow: hidden;
+
+    background: white;
+
+    border: 2px solid transparent;
+
+    box-shadow:
+        0 5px 16px rgba(0,0,0,0.09);
+
+    transition: 0.25s ease;
+}
+
+
+.tiffin-category-image img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: cover;
+
+    display: block;
+
+    transition: 0.3s ease;
+}
+
+
+/* ==============================
+   NAME
+============================== */
+
+.tiffin-category-item span {
+
+    display: block;
+
+    margin-top: 7px;
+
+    font-size: 11px;
+
+    font-weight: 650;
+
+    color: #333;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+
+/* ==============================
+   ACTIVE
+============================== */
+
+.tiffin-category-item.active
+.tiffin-category-image {
+
+    border-color: #f47721;
+
+    box-shadow:
+        0 5px 18px rgba(244,119,33,0.25);
+
+    transform: translateY(-3px);
+}
+
+
+.tiffin-category-item.active
+.tiffin-category-image img {
+
+    transform: scale(1.06);
+}
+
+
+.tiffin-category-item.active span {
+
+    color: #f47721;
+
+    font-weight: 800;
+}
+
+
+/* ==============================
+   CLICK EFFECT
+============================== */
+
+.tiffin-category-item:active {
+
+    transform: scale(0.93);
+}
+
+
+/* ==============================
+   SMALL MOBILE
+============================== */
+
+@media (max-width: 360px) {
+
+    .tiffin-category-slider {
+
+        gap: 11px;
+
+        padding-left: 13px;
+
+        padding-right: 13px;
+    }
+
+    .tiffin-category-item {
+
+        flex: 0 0 65px;
+
+        width: 65px;
+    }
+
+    .tiffin-category-image {
+
+        width: 61px;
+
+        height: 61px;
+    }
+
+}

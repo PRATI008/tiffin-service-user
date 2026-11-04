@@ -1,0 +1,694 @@
+/* =====================================================
+   TIFFIN SECTION
+===================================================== */
+
+.tiffin-section {
+    width: 100%;
+    padding: 10px 12px 30px;
+    box-sizing: border-box;
+    background: #fffaf5;
+    margin-bottom: 20px;
+}
+
+
+/* =====================================================
+   HEADING
+===================================================== */
+
+.tiffns-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    padding: 10px 4px 15px;
+    gap: 10px;
+}
+
+
+/* Left side */
+
+.tiffns-heading > div:first-child {
+    min-width: 0;
+}
+
+
+.tiffns-heading h3 {
+    margin: 0;
+
+    color: #171717;
+
+    font-size: 20px;
+    font-weight: 800;
+
+    line-height: 1.2;
+}
+
+
+.tiffns-heading p {
+    margin: 6px 0 0;
+
+    color: #777;
+
+    font-size: 12px;
+    font-weight: 500;
+}
+
+
+/* =====================================================
+   VIEW ALL
+===================================================== */
+
+.view-all {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+
+    flex-shrink: 0;
+
+    color: orangered;
+}
+
+
+.view-all a {
+    text-decoration: none;
+
+    color: orangered;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+.view-all svg {
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   TIFFIN CARDS CONTAINER
+===================================================== */
+
+.tiffins-cards {
+
+    width: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 14px;
+
+    padding: 4px 0;
+
+    box-sizing: border-box;
+}
+
+
+/* =====================================================
+   SINGLE CARD
+===================================================== */
+
+.cards {
+
+    position: relative;
+
+    width: 100%;
+
+    min-width: 0;
+
+    min-height: 145px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 10px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border: 1px solid rgba(0, 0, 0, 0.04);
+
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 6px 22px rgba(0, 0, 0, 0.07);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+
+/* Desktop hover */
+
+.cards:hover {
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.11);
+}
+
+
+/* =====================================================
+   IMAGE
+===================================================== */
+
+.cards .images {
+
+    position: relative;
+
+    flex: 0 0 115px;
+
+    width: 115px;
+
+    height: 125px;
+
+    border-radius: 14px;
+
+    overflow: hidden;
+
+    background: #f5f5f5;
+
+    flex-shrink: 0;
+}
+
+
+.cards .images img {
+
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    transition:
+        transform 0.4s ease;
+}
+
+
+/* Image hover */
+
+.cards:hover .images img {
+
+    transform: scale(1.06);
+}
+
+
+/* =====================================================
+   CARD CONTENT
+===================================================== */
+
+.cards-content {
+
+    min-width: 0;
+
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    padding: 2px 2px;
+}
+
+
+/* Product name */
+
+.cards-content h4 {
+
+    margin: 0;
+
+    color: #202020;
+
+    font-size: 16px;
+
+    font-weight: 750;
+
+    line-height: 1.3;
+
+    display: -webkit-box;
+
+    -webkit-line-clamp: 2;
+
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+
+/* =====================================================
+   RATING
+===================================================== */
+
+.cards-content .rating {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 4px;
+
+    margin: 7px 0 0;
+
+    color: #555;
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+
+.cards-content .rating span {
+
+    display: flex;
+
+    align-items: center;
+
+    color: #f5a623;
+
+    font-size: 11px;
+}
+
+
+.cards-content .rating b {
+
+    color: #888;
+
+    font-size: 11px;
+
+    font-weight: 500;
+}
+
+
+/* =====================================================
+   CATEGORY
+===================================================== */
+
+.cards-content h5 {
+
+    margin: 6px 0 0;
+
+    color: #16843c;
+
+    font-size: 11px;
+
+    font-weight: 650;
+}
+
+
+.cards-content h5 span {
+
+    color: #777;
+
+    font-weight: 500;
+}
+
+
+/* =====================================================
+   PRICE + ADD BUTTON
+===================================================== */
+
+.price {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 10px;
+
+    margin-top: 9px;
+}
+
+
+.price h3 {
+
+    margin: 0;
+
+    color: #f4511e;
+
+    font-size: 17px;
+
+    font-weight: 800;
+}
+
+
+.price button {
+
+    border: 1.5px solid #f4511e;
+
+    background: #ffffff;
+
+    color: #f4511e;
+
+    padding: 6px 14px;
+
+    border-radius: 9px;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.price button:hover {
+
+    background: #f4511e;
+
+    color: #ffffff;
+}
+
+
+.price button:active {
+
+    transform: scale(0.94);
+}
+
+
+/* =====================================================
+   BADGE
+===================================================== */
+
+.cards .badge {
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    z-index: 5;
+
+    padding: 5px 9px;
+
+    border-radius:
+        0 0 10px 0;
+
+    background: #f4511e;
+
+    color: #ffffff;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.2px;
+
+    box-shadow:
+        0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 360px) {
+
+    .tiffin-section {
+
+        padding-left: 9px;
+        padding-right: 9px;
+    }
+
+
+    .tiffns-heading h3 {
+
+        font-size: 18px;
+    }
+
+
+    .tiffns-heading p {
+
+        font-size: 11px;
+    }
+
+
+    .view-all a {
+
+        font-size: 12px;
+    }
+
+
+    .cards {
+
+        min-height: 135px;
+
+        padding: 8px;
+
+        gap: 9px;
+
+        border-radius: 15px;
+    }
+
+
+    .cards .images {
+
+        flex-basis: 100px;
+
+        width: 100px;
+
+        height: 115px;
+
+        border-radius: 12px;
+    }
+
+
+    .cards-content h4 {
+
+        font-size: 14px;
+    }
+
+
+    .cards-content .rating {
+
+        font-size: 11px;
+
+        margin-top: 5px;
+    }
+
+
+    .cards-content h5 {
+
+        font-size: 10px;
+
+        margin-top: 5px;
+    }
+
+
+    .price {
+
+        margin-top: 7px;
+    }
+
+
+    .price h3 {
+
+        font-size: 15px;
+    }
+
+
+    .price button {
+
+        padding: 5px 11px;
+
+        font-size: 10px;
+    }
+
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (min-width: 600px) {
+
+    .tiffin-section {
+
+        padding-left: 20px;
+
+        padding-right: 20px;
+    }
+
+
+    .tiffins-cards {
+
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 18px;
+    }
+
+
+    .cards {
+
+        min-height: 155px;
+    }
+
+}
+
+
+/* =====================================================
+   DESKTOP
+===================================================== */
+
+@media (min-width: 992px) {
+
+    .tiffin-section {
+
+        max-width: 1200px;
+
+        margin: auto;
+
+        padding:
+            20px
+            30px
+            40px;
+    }
+
+
+    .tiffns-heading {
+
+        padding-left: 0;
+
+        padding-right: 0;
+    }
+
+
+    .tiffns-heading h3 {
+
+        font-size: 24px;
+    }
+
+
+    .tiffins-cards {
+
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+
+        gap: 20px;
+    }
+
+
+    .cards {
+
+        min-height: 170px;
+
+        padding: 12px;
+    }
+
+
+    .cards .images {
+
+        flex-basis: 125px;
+
+        width: 125px;
+
+        height: 140px;
+    }
+
+
+    .cards-content h4 {
+
+        font-size: 17px;
+    }
+
+}
+
+
+/* =====================================================
+   QUANTITY PILL & EMPTY STATE
+===================================================== */
+.qty-pill {
+  display: inline-flex;
+  align-items: center;
+  background: #f4511e;
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(244, 81, 30, 0.3);
+}
+
+.qty-pill button {
+  background: transparent !important;
+  border: none !important;
+  color: #ffffff !important;
+  padding: 6px 11px !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  line-height: 1;
+  transition: background 0.15s;
+}
+
+.qty-pill button:active {
+  background: rgba(0, 0, 0, 0.15) !important;
+}
+
+.qty-pill span {
+  color: #ffffff;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 14px;
+  text-align: center;
+}
+
+.tiffins-empty-state {
+  width: 100%;
+  text-align: center;
+  padding: 40px 20px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px dashed #ffd5c2;
+  box-sizing: border-box;
+}
+
+.tiffins-empty-state .empty-icon {
+  font-size: 44px;
+  margin-bottom: 12px;
+}
+
+.tiffins-empty-state h4 {
+  font-size: 17px;
+  color: #222;
+  margin: 0 0 6px;
+}
+
+.tiffins-empty-state p {
+  font-size: 13px;
+  color: #777;
+  margin: 0 0 16px;
+}
+
+.tiffins-empty-state button {
+  background: orangered;
+  color: #fff;
+  border: none;
+  padding: 9px 20px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
