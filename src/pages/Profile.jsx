@@ -20,6 +20,8 @@ import {
   FaSignInAlt,
   FaUtensils,
   FaCopy,
+  FaTag,
+  FaBell,
 } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 import SubscriptionModal from "../component/SubscriptionModal";
@@ -431,6 +433,39 @@ const Profile = () => {
             <div className="left">
               <FaShoppingBag />
               <span>My Cart</span>
+            </div>
+            <FaChevronRight color="#bbb" />
+          </div>
+
+          <div
+            className="quick-link-row"
+            onClick={() => navigate("/offers")}
+          >
+            <div className="left">
+              <FaTag />
+              <span>Offers & Deals</span>
+            </div>
+            <FaChevronRight color="#bbb" />
+          </div>
+
+          <div
+            className="quick-link-row"
+            onClick={() => navigate("/referral")}
+          >
+            <div className="left">
+              <FaShareAlt />
+              <span>Refer & Earn ₹100</span>
+            </div>
+            <FaChevronRight color="#bbb" />
+          </div>
+
+          <div
+            className="quick-link-row"
+            onClick={() => navigate("/notifications")}
+          >
+            <div className="left">
+              <FaBell />
+              <span>Notifications & Alerts</span>
             </div>
             <FaChevronRight color="#bbb" />
           </div>

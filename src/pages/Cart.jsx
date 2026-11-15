@@ -44,6 +44,7 @@ export default function Cart() {
   );
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [customAddress, setCustomAddress] = useState(selectedAddress);
+  const [showAddressPicker, setShowAddressPicker] = useState(false);
   const [placedOrderInfo, setPlacedOrderInfo] = useState(null);
 
   // Calculations
@@ -274,17 +275,49 @@ export default function Cart() {
               </button>
             </div>
 
+            {/* Saved addresses picker */}
+            {showAddressPicker && userProfile?.addresses?.length > 0 && (
+              <div style={{ marginBottom: "10px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                {userProfile.addresses.map((addr) => (
+                  <div
+                    key={addr.id}
+                    onClick={() => {
+                      setSelectedAddress(addr.address);
+                      setCustomAddress(addr.address);
+                      setShowAddressPicker(false);
+                    }}
+                    style={{
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      border: selectedAddress === addr.address ? "1.5px solid orangered" : "1px solid #eee",
+                      background: selectedAddress === addr.address ? "#fff5ee" : "#fafafa",
+                      cursor: "pointer",
+                      fontSize: "12px",
+                    }}
+                  >
+                    <strong style={{ color: "orangered", marginRight: "6px" }}>{addr.tag}</strong>
+                    {addr.address}
+                    {addr.isDefault && <span style={{ marginLeft: "6px", color: "#16a34a", fontSize: "10px", fontWeight: 700 }}>DEFAULT</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+
             {!isEditingAddress ? (
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: "13px",
-                  color: "#444",
-                  lineHeight: 1.5,
-                }}
-              >
-                {selectedAddress}
-              </p>
+              <div>
+                <p style={{ margin: "0 0 8px", fontSize: "13px", color: "#444", lineHeight: 1.5 }}>
+                  {selectedAddress}
+                </p>
+                {userProfile?.addresses?.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAddressPicker(!showAddressPicker)}
+                    style={{ background: "none", border: "none", color: "orangered", fontSize: "12px", fontWeight: 700, cursor: "pointer", padding: 0 }}
+                  >
+                    {showAddressPicker ? "Hide addresses" : `Choose from ${userProfile.addresses.length} saved addresses`}
+                  </button>
+                )}
+              </div>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <textarea

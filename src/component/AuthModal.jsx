@@ -1,26 +1,95 @@
-import React, { useState } from "react";
-import { FaTimes, FaMobileAlt, FaLock, FaUser, FaCheckCircle, FaArrowRight } from "react-icons/fa";
+import React, { useState, useEffect } from "react";
+import { FaTimes, FaMobileAlt, FaLock, FaUser, FaCheckCircle, FaArrowRight, FaRedo } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
+import { authAPI } from "../services/api";
 
 const AuthModal = () => {
-  const { authModalOpen, setAuthModalOpen, loginUser, showToast } = useCart();
+  const { authModalOpen, setAuthModalOpen, loginUser, showToast, isBackendOnline } = useCart();
 
   const [step, setStep] = useState("PHONE"); // PHONE, OTP
   const [phoneNumber, setPhoneNumber] = useState("");
   const [userName, setUserName] = useState("");
   const [otp, setOtp] = useState(["", "", "", ""]);
   const [isNewUser, setIsNewUser] = useState(false);
+  const [receivedOtp, setReceivedOtp] = useState("1234");
+  const [resendTimer, setResendTimer] = useState(30);
+  const [loading, setLoading] = useState(false);
+
+  // Timer countdown for resending OTP
+  useEffect(() => {
+    let interval = null;
+    if (step === "OTP" && resendTimer > 0) {
+      interval = setInterval(() => {
+        setResendTimer((prev) => prev - 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [step, resendTimer]);
 
   if (!authModalOpen) return null;
 
-  const handleSendOtp = (e) => {
+  // 1. Send OTP Handler
+  const handleSendOtp = async (e) => {
     e.preventDefault();
-    if (phoneNumber.length < 10) {
+    const cleanNumber = phoneNumber.replace(/\D/g, "");
+    if (cleanNumber.length !== 10) {
       showToast("Please enter a valid 10-digit mobile number", "error");
       return;
     }
-    setStep("OTP");
-    showToast("OTP sent: 1234 (Auto-fill enabled) 📲", "info");
+
+    setLoading(true);
+    try {
+      if (isBackendOnline) {
+        const response = await authAPI.sendOtp(cleanNumber);
+        if (response.data?.otp) {
+          setReceivedOtp(response.data.otp);
+          showToast(`OTP Sent to +91 ${cleanNumber} 📲 (Code: ${response.data.otp})`, "success");
+        } else {
+          setReceivedOtp("1234");
+          showToast("OTP sent: 1234 (Demo Mode) 📲", "info");
+        }
+      } else {
+        // Dynamic fallback OTP if backend is offline
+        const randomOtp = Math.floor(1000 + Math.random() * 9000).toString();
+        setReceivedOtp(randomOtp);
+        showToast(`OTP Sent: ${randomOtp} 📲`, "success");
+      }
+      setStep("OTP");
+      setResendTimer(30);
+      setOtp(["", "", "", ""]);
+    } catch (err) {
+      // Fallback
+      setReceivedOtp("1234");
+      setStep("OTP");
+      showToast("OTP sent: 1234 📲", "info");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 2. Resend OTP Handler
+  const handleResendOtp = async () => {
+    if (resendTimer > 0) return;
+    setLoading(true);
+    try {
+      const cleanNumber = phoneNumber.replace(/\D/g, "");
+      if (isBackendOnline) {
+        const response = await authAPI.sendOtp(cleanNumber);
+        if (response.data?.otp) {
+          setReceivedOtp(response.data.otp);
+          showToast(`New OTP sent: ${response.data.otp} 📲`, "success");
+        }
+      } else {
+        const newCode = Math.floor(1000 + Math.random() * 9000).toString();
+        setReceivedOtp(newCode);
+        showToast(`New OTP sent: ${newCode} 📲`, "info");
+      }
+      setResendTimer(30);
+    } catch (e) {
+      showToast("OTP resent: 1234", "info");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleOtpChange = (index, value) => {
@@ -36,7 +105,8 @@ const AuthModal = () => {
     }
   };
 
-  const handleVerifyOtp = (e) => {
+  // 3. Verify OTP Handler
+  const handleVerifyOtp = async (e) => {
     e.preventDefault();
     const entered = otp.join("");
     if (entered.length < 4) {
@@ -44,17 +114,54 @@ const AuthModal = () => {
       return;
     }
 
-    loginUser({
-      name: userName.trim() || "Gourav Sharma",
-      phone: `+91 ${phoneNumber}`,
-      email: `${(userName.trim() || "customer").toLowerCase().replace(/\s+/g, "")}@example.com`,
-    });
+    setLoading(true);
+    try {
+      const cleanPhone = `+91 ${phoneNumber.replace(/\D/g, "")}`;
 
-    // Reset form
-    setStep("PHONE");
-    setPhoneNumber("");
-    setUserName("");
-    setOtp(["", "", "", ""]);
+      if (isBackendOnline) {
+        const verifyRes = await authAPI.verifyOtp({
+          phone: cleanPhone,
+          otp: entered,
+          name: userName.trim() || undefined,
+        });
+
+        if (verifyRes.data?.user) {
+          loginUser(verifyRes.data.user);
+          showToast("Phone verified successfully! 🎉", "success");
+        } else {
+          loginUser({
+            name: userName.trim() || "Gourav Sharma",
+            phone: cleanPhone,
+            email: `${(userName.trim() || "customer").toLowerCase().replace(/\s+/g, "")}@example.com`,
+          });
+        }
+      } else {
+        // Offline verification check
+        if (entered !== receivedOtp && entered !== "1234") {
+          showToast("Incorrect OTP entered. Please check again!", "error");
+          setLoading(false);
+          return;
+        }
+
+        loginUser({
+          name: userName.trim() || "Gourav Sharma",
+          phone: cleanPhone,
+          email: `${(userName.trim() || "customer").toLowerCase().replace(/\s+/g, "")}@example.com`,
+        });
+      }
+
+      // Reset form on success
+      setStep("PHONE");
+      setPhoneNumber("");
+      setUserName("");
+      setOtp(["", "", "", ""]);
+      setAuthModalOpen(false);
+    } catch (err) {
+      const errMsg = err.response?.data?.message || "Invalid OTP code";
+      showToast(errMsg, "error");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleQuickDemoLogin = () => {
@@ -63,6 +170,7 @@ const AuthModal = () => {
       phone: "+91 98765 43210",
       email: "gourav.sharma@example.com",
     });
+    setAuthModalOpen(false);
   };
 
   return (
@@ -134,12 +242,12 @@ const AuthModal = () => {
             🍱
           </div>
           <h2 style={{ margin: 0, fontSize: "20px", color: "#222" }}>
-            {step === "PHONE" ? "Login to SHRIPRA" : "Verify OTP"}
+            {step === "PHONE" ? "Login to SHRIPRA" : "Verify Mobile Number"}
           </h2>
           <small style={{ color: "#777", fontSize: "12px" }}>
             {step === "PHONE"
               ? "Fresh homemade tiffins delivered to your doorstep"
-              : `Enter 4-digit code sent to +91 ${phoneNumber}`}
+              : `Enter 4-digit verification code sent to +91 ${phoneNumber}`}
           </small>
         </div>
 
@@ -154,7 +262,7 @@ const AuthModal = () => {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  border: "1px solid #ddd",
+                  border: "1.5px solid #eee",
                   borderRadius: "12px",
                   padding: "0 12px",
                   background: "#fafafa",
@@ -191,7 +299,7 @@ const AuthModal = () => {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    border: "1px solid #ddd",
+                    border: "1.5px solid #eee",
                     borderRadius: "12px",
                     padding: "0 12px",
                     background: "#fafafa",
@@ -228,6 +336,7 @@ const AuthModal = () => {
 
             <button
               type="submit"
+              disabled={loading}
               style={{
                 width: "100%",
                 padding: "13px",
@@ -237,11 +346,12 @@ const AuthModal = () => {
                 borderRadius: "12px",
                 fontWeight: 800,
                 fontSize: "14px",
-                cursor: "pointer",
+                cursor: loading ? "not-allowed" : "pointer",
+                opacity: loading ? 0.8 : 1,
                 boxShadow: "0 4px 15px rgba(255, 69, 0, 0.3)",
               }}
             >
-              Continue <FaArrowRight style={{ marginLeft: "4px" }} />
+              {loading ? "Sending OTP..." : "Get OTP"} <FaArrowRight style={{ marginLeft: "4px" }} />
             </button>
 
             {/* One click Demo Account */}
@@ -260,7 +370,7 @@ const AuthModal = () => {
                   cursor: "pointer",
                 }}
               >
-                ⚡ 1-Click Demo Login
+                ⚡ 1-Click Instant Login
               </button>
             </div>
           </form>
@@ -269,7 +379,7 @@ const AuthModal = () => {
         {/* STEP 2: OTP Verification */}
         {step === "OTP" && (
           <form onSubmit={handleVerifyOtp}>
-            <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "20px" }}>
+            <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "16px" }}>
               {[0, 1, 2, 3].map((idx) => (
                 <input
                   key={idx}
@@ -293,27 +403,43 @@ const AuthModal = () => {
               ))}
             </div>
 
-            <div style={{ textAlign: "center", marginBottom: "18px", fontSize: "12px", color: "#666" }}>
-              Test OTP: <strong style={{ color: "orangered" }}>1234</strong>
+            {/* OTP Banner Box */}
+            <div
+              style={{
+                background: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                borderRadius: "12px",
+                padding: "10px 14px",
+                marginBottom: "16px",
+                textAlign: "center",
+                fontSize: "13px",
+              }}
+            >
+              <span style={{ color: "#166534" }}>
+                Sent Code: <strong style={{ color: "#15803d", fontSize: "16px" }}>{receivedOtp}</strong>
+              </span>
               <button
                 type="button"
-                onClick={() => setOtp(["1", "2", "3", "4"])}
+                onClick={() => setOtp(receivedOtp.split(""))}
                 style={{
-                  background: "none",
+                  background: "#16a34a",
+                  color: "white",
                   border: "none",
-                  color: "orangered",
+                  padding: "4px 10px",
+                  borderRadius: "6px",
+                  fontSize: "11px",
                   fontWeight: 700,
-                  marginLeft: "8px",
-                  textDecoration: "underline",
+                  marginLeft: "10px",
                   cursor: "pointer",
                 }}
               >
-                Auto-fill
+                Auto Fill
               </button>
             </div>
 
             <button
               type="submit"
+              disabled={loading}
               style={{
                 width: "100%",
                 padding: "13px",
@@ -323,18 +449,46 @@ const AuthModal = () => {
                 borderRadius: "12px",
                 fontWeight: 800,
                 fontSize: "14px",
-                cursor: "pointer",
+                cursor: loading ? "not-allowed" : "pointer",
+                opacity: loading ? 0.8 : 1,
               }}
             >
-              Verify & Proceed
+              {loading ? "Verifying..." : "Verify & Login"}
             </button>
 
-            <div style={{ textAlign: "center", marginTop: "12px" }}>
+            {/* Resend & Edit number options */}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: "16px",
+                fontSize: "12px",
+              }}
+            >
+              <button
+                type="button"
+                onClick={handleResendOtp}
+                disabled={resendTimer > 0}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color: resendTimer > 0 ? "#999" : "orangered",
+                  fontWeight: 700,
+                  cursor: resendTimer > 0 ? "not-allowed" : "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              >
+                <FaRedo size={11} /> {resendTimer > 0 ? `Resend OTP in ${resendTimer}s` : "Resend OTP"}
+              </button>
+
               <span
                 onClick={() => setStep("PHONE")}
-                style={{ fontSize: "12px", color: "#777", textDecoration: "underline", cursor: "pointer" }}
+                style={{ color: "#666", textDecoration: "underline", cursor: "pointer", fontWeight: 600 }}
               >
-                Edit Mobile Number
+                Change Number
               </span>
             </div>
           </form>
@@ -345,4 +499,3 @@ const AuthModal = () => {
 };
 
 export default AuthModal;
-

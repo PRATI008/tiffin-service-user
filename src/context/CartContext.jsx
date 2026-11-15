@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { authAPI, tiffinAPI, orderAPI } from "../services/api";
 
 const CartContext = createContext();
 
@@ -48,7 +49,7 @@ const INITIAL_ORDERS = [
       vehicle: "MP 09 CZ 4821",
     },
     deliveryOtp: "4821",
-    progressStep: 2, // 0: Confirmed, 1: Preparing, 2: Out for Delivery, 3: Delivered
+    progressStep: 2,
     items: [
       {
         id: 1,
@@ -177,11 +178,13 @@ export const CartProvider = ({ children }) => {
   const [selectedLocation, setSelectedLocation] = useState(() => {
     try {
       const saved = localStorage.getItem("shripra_location");
-      return saved || "Vijay Nagar, Indore";
+      return saved || "Detecting location...";
     } catch {
       return "Vijay Nagar, Indore";
     }
   });
+
+  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
 
   // 6. Toast Notification State
   const [toast, setToast] = useState({ visible: false, message: "", type: "info" });
@@ -189,12 +192,110 @@ export const CartProvider = ({ children }) => {
   // 7. Auth Modal State
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
+  // 8. Backend online status
+  const [isBackendOnline, setIsBackendOnline] = useState(false);
+
   const showToast = (message, type = "info") => {
     setToast({ visible: true, message, type });
     setTimeout(() => {
       setToast({ visible: false, message: "", type: "info" });
     }, 2800);
   };
+
+  // GPS Auto Fetch Location Function
+  const autoFetchLocation = async () => {
+    setIsFetchingLocation(true);
+
+    if (!navigator.geolocation) {
+      const fallbackLoc = "Vijay Nagar, Indore";
+      setSelectedLocation(fallbackLoc);
+      setIsFetchingLocation(false);
+      showToast("GPS not supported, set to Vijay Nagar", "info");
+      return fallbackLoc;
+    }
+
+    return new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const { latitude, longitude } = position.coords;
+          try {
+            // Reverse geocode via OpenStreetMap Nominatim (Free, no API key needed)
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`
+            );
+            const data = await res.json();
+
+            let area =
+              data.address?.suburb ||
+              data.address?.neighbourhood ||
+              data.address?.residential ||
+              data.address?.road ||
+              data.address?.city_district ||
+              "Indore Area";
+
+            let city = data.address?.city || data.address?.town || data.address?.state_district || "Indore";
+            const fullAddress = `${area}, ${city}`;
+
+            setSelectedLocation(fullAddress);
+            setIsFetchingLocation(false);
+            showToast(`Location detected: ${fullAddress} 📍`, "success");
+            resolve(fullAddress);
+          } catch (err) {
+            const indoreLoc = "Vijay Nagar, Indore";
+            setSelectedLocation(indoreLoc);
+            setIsFetchingLocation(false);
+            showToast(`Location set to ${indoreLoc} 📍`, "info");
+            resolve(indoreLoc);
+          }
+        },
+        (error) => {
+          // If user denies permission or timeout
+          const defaultLoc = "Vijay Nagar, Indore";
+          setSelectedLocation(defaultLoc);
+          setIsFetchingLocation(false);
+          showToast(`Default location set to ${defaultLoc} 📍`, "info");
+          resolve(defaultLoc);
+        },
+        { enableHighAccuracy: true, timeout: 6000 }
+      );
+    });
+  };
+
+  // Run auto-fetch on initial mount if not already stored
+  useEffect(() => {
+    const saved = localStorage.getItem("shripra_location");
+    if (!saved || saved === "Detecting location...") {
+      autoFetchLocation();
+    }
+  }, []);
+
+  // Check Backend health on load
+  useEffect(() => {
+    fetch("http://localhost:5000/api/health")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status === "online") {
+          setIsBackendOnline(true);
+        }
+      })
+      .catch(() => {
+        setIsBackendOnline(false);
+      });
+  }, []);
+
+  // Sync with Backend if available
+  useEffect(() => {
+    if (isBackendOnline && userProfile?.phone) {
+      orderAPI
+        .getAll(userProfile.phone)
+        .then((res) => {
+          if (res.data?.data && res.data.data.length > 0) {
+            setOrders(res.data.data);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [isBackendOnline, userProfile?.phone]);
 
   // LocalStorage Sync
   useEffect(() => {
@@ -218,7 +319,19 @@ export const CartProvider = ({ children }) => {
   }, [selectedLocation]);
 
   // Auth Operations
-  const loginUser = (userData) => {
+  const loginUser = async (userData) => {
+    try {
+      if (isBackendOnline) {
+        await authAPI.verifyOtp({
+          phone: userData.phone,
+          otp: "1234",
+          name: userData.name,
+        });
+      }
+    } catch (e) {
+      console.log("Backend offline fallback:", e.message);
+    }
+
     setUserProfile((prev) => ({
       ...prev,
       ...userData,
@@ -326,15 +439,14 @@ export const CartProvider = ({ children }) => {
     0
   );
 
-  // Orders Operations with Payment Integration
-  const placeOrder = ({ deliveryAddress, paymentMethod, transactionId, discount = 0, deliveryFee = 0, walletUsed = 0, scheduledSlot = null }) => {
+  // Orders Operations with Backend Integration
+  const placeOrder = async ({ deliveryAddress, paymentMethod, transactionId, discount = 0, deliveryFee = 0, walletUsed = 0, scheduledSlot = null }) => {
     if (cart.length === 0) return null;
 
     const newOrderId = `SP${Math.floor(1000 + Math.random() * 9000)}`;
     const itemsSummary = cart.map((i) => `${i.quantity}x ${i.name}`).join(" • ");
     const finalAmount = Math.max(0, cartSubtotal + deliveryFee - discount - walletUsed + Math.round(cartSubtotal * 0.05));
 
-    // Deduct wallet if used
     if (walletUsed > 0) {
       setUserProfile((prev) => ({
         ...prev,
@@ -342,8 +454,8 @@ export const CartProvider = ({ children }) => {
       }));
     }
 
-    const newOrder = {
-      id: newOrderId,
+    const orderPayload = {
+      orderId: newOrderId,
       date: scheduledSlot ? `Scheduled: ${scheduledSlot}` : "Just now",
       tab: scheduledSlot && scheduledSlot.includes("Tomorrow") ? "upcoming" : "ongoing",
       status: scheduledSlot ? "Scheduled" : "Confirmed",
@@ -362,6 +474,21 @@ export const CartProvider = ({ children }) => {
       totalAmount: finalAmount,
       deliveryAddress: deliveryAddress || userProfile.addresses[0]?.address || "Home Address",
       paymentMethod: paymentMethod || "UPI (Google Pay)",
+      customerPhone: userProfile.phone,
+      customerName: userProfile.name,
+    };
+
+    try {
+      if (isBackendOnline) {
+        await orderAPI.create(orderPayload);
+      }
+    } catch (err) {
+      console.log("Order saved locally (Backend fallback):", err.message);
+    }
+
+    const newOrder = {
+      ...orderPayload,
+      id: newOrderId,
     };
 
     setOrders((prev) => [newOrder, ...prev]);
@@ -370,10 +497,18 @@ export const CartProvider = ({ children }) => {
     return newOrder;
   };
 
-  const cancelOrder = (orderId) => {
+  const cancelOrder = async (orderId) => {
+    try {
+      if (isBackendOnline) {
+        await orderAPI.cancel(orderId);
+      }
+    } catch (err) {
+      console.log("Order cancelled locally");
+    }
+
     setOrders((prev) =>
       prev.map((order) =>
-        order.id === orderId
+        (order.id === orderId || order.orderId === orderId)
           ? {
               ...order,
               tab: "past",
@@ -396,10 +531,18 @@ export const CartProvider = ({ children }) => {
     showToast("Items added back to cart! 🛒", "success");
   };
 
-  const rateOrder = (orderId, rating, feedback) => {
+  const rateOrder = async (orderId, rating, feedback) => {
+    try {
+      if (isBackendOnline) {
+        await orderAPI.rate(orderId, rating, feedback);
+      }
+    } catch (err) {
+      console.log("Rating saved locally");
+    }
+
     setOrders((prev) =>
       prev.map((order) =>
-        order.id === orderId
+        (order.id === orderId || order.orderId === orderId)
           ? {
               ...order,
               ratingGiven: rating,
@@ -445,7 +588,7 @@ export const CartProvider = ({ children }) => {
     };
 
     setOrders((prev) => [newSubOrder, ...prev]);
-    updateUserProfile({
+    updateUserProfileSilent({
       activeSubscription: {
         planName: `${planName} (${duration})`,
         status: "Active",
@@ -459,8 +602,22 @@ export const CartProvider = ({ children }) => {
     return newSubOrder;
   };
 
-  // Profile operations
-  const updateUserProfile = (updatedFields) => {
+  const updateUserProfileSilent = (updatedFields) => {
+    setUserProfile((prev) => ({
+      ...prev,
+      ...updatedFields,
+    }));
+  };
+
+  const updateUserProfile = async (updatedFields) => {
+    try {
+      if (isBackendOnline && userProfile?.phone) {
+        await authAPI.updateProfile(userProfile.phone, updatedFields);
+      }
+    } catch (e) {
+      console.log("Profile updated locally");
+    }
+
     setUserProfile((prev) => ({
       ...prev,
       ...updatedFields,
@@ -468,7 +625,15 @@ export const CartProvider = ({ children }) => {
     showToast("Profile details updated", "success");
   };
 
-  const addAddress = (newAddress) => {
+  const addAddress = async (newAddress) => {
+    try {
+      if (isBackendOnline && userProfile?.phone) {
+        await authAPI.addAddress(userProfile.phone, newAddress);
+      }
+    } catch (e) {
+      console.log("Address updated locally");
+    }
+
     setUserProfile((prev) => ({
       ...prev,
       addresses: [
@@ -510,6 +675,9 @@ export const CartProvider = ({ children }) => {
         setAuthModalOpen,
         loginUser,
         logoutUser,
+        isBackendOnline,
+        autoFetchLocation,
+        isFetchingLocation,
       }}
     >
       {children}

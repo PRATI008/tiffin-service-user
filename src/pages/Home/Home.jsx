@@ -9,6 +9,8 @@ import {
   FaCalendarAlt,
   FaUtensils,
   FaCoins,
+  FaCrosshairs,
+  FaSpinner,
 } from "react-icons/fa";
 import { ImSpoonKnife } from "react-icons/im";
 import logo from "../../assets/logo/logo.png";
@@ -26,7 +28,7 @@ import "./Home.css";
 
 function Home() {
   const navigate = useNavigate();
-  const { selectedLocation, userProfile, setAuthModalOpen } = useCart();
+  const { selectedLocation, userProfile, setAuthModalOpen, autoFetchLocation, isFetchingLocation } = useCart();
   const [search, setSearch] = useState("");
   const [isLocationModalOpen, setIsLocationModalOpen] = useState(false);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
@@ -72,7 +74,7 @@ function Home() {
         </button>
       </header>
 
-      {/* Location Bar with modal trigger */}
+      {/* Location Bar with GPS auto fetch trigger */}
       <section className="home-location">
         <div
           className="location-copy"
@@ -82,12 +84,43 @@ function Home() {
           <FaMapMarkerAlt />
           <div>
             <small>DELIVERING TO</small>
-            <strong>{selectedLocation}</strong>
+            <strong style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              {isFetchingLocation ? (
+                <span style={{ color: "orangered", display: "flex", alignItems: "center", gap: "4px" }}>
+                  <FaSpinner className="spin" size={10} /> Fetching GPS location...
+                </span>
+              ) : (
+                selectedLocation
+              )}
+            </strong>
           </div>
         </div>
-        <button type="button" onClick={() => setIsLocationModalOpen(true)}>
-          Change
-        </button>
+
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <button
+            type="button"
+            onClick={autoFetchLocation}
+            title="Auto detect location via GPS"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "4px",
+              padding: "4px 8px",
+              background: "#fff0e6",
+              borderRadius: "8px",
+              color: "orangered",
+              fontSize: "10px",
+              fontWeight: 700,
+              border: "1px solid #ffd4b8",
+              cursor: "pointer",
+            }}
+          >
+            <FaCrosshairs /> {isFetchingLocation ? "Locating..." : "GPS"}
+          </button>
+          <button type="button" onClick={() => setIsLocationModalOpen(true)}>
+            Change
+          </button>
+        </div>
       </section>
 
       <form className="home-search" onSubmit={handleSearch}>

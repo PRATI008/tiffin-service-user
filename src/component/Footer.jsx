@@ -2,7 +2,7 @@ import React from "react";
 import { IoMdHome } from "react-icons/io";
 import { MdOutlineRestaurantMenu } from "react-icons/md";
 import { CgClipboard } from "react-icons/cg";
-import { FaUser, FaShoppingBag } from "react-icons/fa";
+import { FaUser, FaShoppingBag, FaBell } from "react-icons/fa";
 import { Link, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import "../component/CSS/Footer.css";
@@ -46,6 +46,7 @@ const Footer = () => {
       ),
     },
     { to: "/orders", label: "Orders", icon: <CgClipboard /> },
+    { to: "/notifications", label: "Alerts", icon: <FaBell /> },
     { to: "/profile", label: "Profile", icon: <FaUser /> },
   ];
 

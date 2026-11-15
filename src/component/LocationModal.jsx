@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FaTimes, FaMapMarkerAlt, FaCheck, FaSearch } from "react-icons/fa";
+import { FaTimes, FaMapMarkerAlt, FaCheck, FaSearch, FaCrosshairs, FaSpinner } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 
 const POPULAR_AREAS = [
@@ -14,7 +14,7 @@ const POPULAR_AREAS = [
 ];
 
 const LocationModal = ({ isOpen, onClose }) => {
-  const { selectedLocation, setSelectedLocation, showToast } = useCart();
+  const { selectedLocation, setSelectedLocation, showToast, autoFetchLocation, isFetchingLocation } = useCart();
   const [searchQuery, setSearchQuery] = useState("");
 
   if (!isOpen) return null;
@@ -27,6 +27,13 @@ const LocationModal = ({ isOpen, onClose }) => {
     setSelectedLocation(areaName);
     showToast(`Delivery location set to ${areaName} 📍`, "success");
     onClose();
+  };
+
+  const handleGPSClick = async () => {
+    const loc = await autoFetchLocation();
+    if (loc) {
+      onClose();
+    }
   };
 
   return (
@@ -80,6 +87,39 @@ const LocationModal = ({ isOpen, onClose }) => {
             <FaTimes />
           </button>
         </div>
+
+        {/* GPS Auto Detect Button */}
+        <button
+          type="button"
+          onClick={handleGPSClick}
+          disabled={isFetchingLocation}
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            padding: "12px",
+            background: "#fff0e6",
+            border: "1.5px solid #ffd4b8",
+            borderRadius: "12px",
+            color: "orangered",
+            fontWeight: 700,
+            fontSize: "13px",
+            cursor: isFetchingLocation ? "not-allowed" : "pointer",
+            marginBottom: "14px",
+          }}
+        >
+          {isFetchingLocation ? (
+            <>
+              <FaSpinner className="spin" /> Fetching live GPS location...
+            </>
+          ) : (
+            <>
+              <FaCrosshairs /> Detect My Current Location (GPS)
+            </>
+          )}
+        </button>
 
         {/* Search */}
         <div
