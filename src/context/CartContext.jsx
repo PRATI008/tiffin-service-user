@@ -180,7 +180,7 @@ export const CartProvider = ({ children }) => {
       const saved = localStorage.getItem("shripra_location");
       return saved || "Detecting location...";
     } catch {
-      return "Vijay Nagar, Indore";
+      return "Current Location";
     }
   });
 
@@ -207,7 +207,7 @@ export const CartProvider = ({ children }) => {
     setIsFetchingLocation(true);
 
     if (!navigator.geolocation) {
-      const fallbackLoc = "Vijay Nagar, Indore";
+      const fallbackLoc = "Current Location";
       setSelectedLocation(fallbackLoc);
       setIsFetchingLocation(false);
       showToast("GPS not supported, set to Vijay Nagar", "info");
