@@ -64,3 +64,4 @@ The frontend seamlessly works in **Online + Offline Hybrid Mode**:
 - If MongoDB or Node server is not started, frontend automatically falls back to local data gracefully without crashing!
 "# tiffin-service" 
 "# tiffin-service" 
+"# tiffin-service-user" 
