@@ -46,7 +46,6 @@ const Footer = () => {
       ),
     },
     { to: "/orders", label: "Orders", icon: <CgClipboard /> },
-    { to: "/notifications", label: "Alerts", icon: <FaBell /> },
     { to: "/profile", label: "Profile", icon: <FaUser /> },
   ];
 

@@ -29,5 +29,29 @@ export const orderAPI = {
   rate: (orderId, rating, feedback) => api.put(`/orders/${orderId}/rate`, { rating, feedback }),
 };
 
+export const supplierAPI = {
+  signup: (data) => api.post("/supplier/signup", data),
+  login: (data) => api.post("/supplier/login", data),
+  getProfile: (id) => api.get(`/supplier/profile/${id}`),
+  updateProfile: (id, data) => api.put(`/supplier/profile/${id}`, data),
+  getDashboard: () => api.get("/supplier/dashboard"),
+  getOrders: (status) => api.get("/supplier/orders", { params: { status } }),
+  updateOrderStatus: (orderId, status) => api.put(`/supplier/orders/${orderId}/status`, { status }),
+  getTiffins: () => api.get("/supplier/tiffins"),
+  createTiffin: (data) => api.post("/supplier/tiffins", data),
+  updateTiffin: (id, data) => api.put(`/supplier/tiffins/${id}`, data),
+  deleteTiffin: (id) => api.delete(`/supplier/tiffins/${id}`),
+};
+
+export const adminAPI = {
+  getOverview: () => api.get("/admin/overview"),
+  getUsers: () => api.get("/admin/users"),
+  updateUserRole: (id, role) => api.put(`/admin/users/${id}/role`, { role }),
+  getSuppliers: () => api.get("/admin/suppliers"),
+  addSupplier: (data) => api.post("/admin/suppliers", data),
+  updateSupplierStatus: (id, data) => api.put(`/admin/suppliers/${id}/status`, data),
+  getOrders: () => api.get("/admin/orders"),
+};
+
 export default api;
 

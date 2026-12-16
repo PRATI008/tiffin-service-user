@@ -10,17 +10,26 @@ import WeeklyMenu from "./pages/WeeklyMenu";
 import Notifications from "./pages/Notifications";
 import Offers from "./pages/Offers";
 import Referral from "./pages/Referral";
+import SupplierDashboard from "./pages/SupplierDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import VendorSplash from "./pages/VendorSplash";
+import VendorAuth from "./pages/VendorAuth";
+import VendorProfile from "./pages/VendorProfile";
+import VendorDashboard from "./pages/VendorDashboard";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import Toast from "./component/Toast";
+import ScrollToTop from "./component/ScrollToTop";
 import AuthModal from "./component/AuthModal";
-import ChatSupport from "./component/ChatSupport";
 import { CartProvider } from "./context/CartContext";
 
 function App() {
   return (
     <CartProvider>
+      <ScrollToTop />
+      <ToastContainer position="top-right" autoClose={2500} theme="light" />
       <Toast />
       <AuthModal />
-      <ChatSupport />
       <Routes>
         <Route path="/" element={<Splash />} />
         <Route path="/home" element={<Home />} />
@@ -33,6 +42,13 @@ function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/offers" element={<Offers />} />
         <Route path="/referral" element={<Referral />} />
+        <Route path="/supplier" element={<SupplierDashboard />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/vendor" element={<VendorSplash />} />
+        <Route path="/vendor/login" element={<VendorAuth mode="login" />} />
+        <Route path="/vendor/signup" element={<VendorAuth mode="signup" />} />
+        <Route path="/vendor/profile" element={<VendorProfile />} />
+        <Route path="/vendor/dashboard" element={<VendorDashboard />} />
         <Route path="*" element={<Navigate to="/home" replace />} />
       </Routes>
     </CartProvider>

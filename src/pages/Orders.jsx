@@ -20,7 +20,7 @@ import InvoiceModal from "../component/InvoiceModal";
 
 const Orders = () => {
   const navigate = useNavigate();
-  const { orders, cancelOrder, reorder } = useCart();
+  const { orders = [], cancelOrder, reorder } = useCart() || {};
 
   const [activeTab, setActiveTab] = useState("ongoing");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -46,9 +46,9 @@ const Orders = () => {
       const q = searchQuery.toLowerCase().trim();
       list = list.filter(
         (o) =>
-          o.id.toLowerCase().includes(q) ||
+          (o.id || o.orderId || "").toLowerCase().includes(q) ||
           (o.itemsSummary && o.itemsSummary.toLowerCase().includes(q)) ||
-          o.status.toLowerCase().includes(q)
+          (o.status || "").toLowerCase().includes(q)
       );
     }
 
@@ -215,11 +215,12 @@ const Orders = () => {
           </div>
         ) : (
           filteredOrders.map((order) => {
+            const oid = order.id || order.orderId || order._id;
             const firstItem = order.items?.[0] || {};
-            const isExpanded = expandedOrderId === order.id;
+            const isExpanded = expandedOrderId === oid;
 
             return (
-              <div className="order-card" key={order.id}>
+              <div className="order-card" key={oid}>
                 {/* Top Info */}
                 <div className="order-top">
                   <div className="order-image">
@@ -232,7 +233,7 @@ const Orders = () => {
                   <div className="order-info">
                     <h3>{firstItem.name || "Delicious Tiffin Meal"}</h3>
                     <p style={{ margin: "2px 0", color: "#888", fontSize: "12px" }}>
-                      #{order.id} • {order.paymentMethod}
+                      #{order.id || order.orderId} • {order.paymentMethod}
                     </p>
                     <span style={{ fontSize: "11px", color: "orangered", fontWeight: 700 }}>
                       {order.date}
@@ -415,7 +416,7 @@ const Orders = () => {
                     type="button"
                     className="order-details-btn"
                     style={{ flex: 1, margin: 0 }}
-                    onClick={() => handleToggleDetails(order.id)}
+                    onClick={() => handleToggleDetails(oid)}
                   >
                     {isExpanded ? "Hide Details" : "Order Details"}
                   </button>
@@ -430,19 +431,9 @@ const Orders = () => {
                   </button>
                 </div>
 
-                {/* Actions: Cancel (for Ongoing), Rate (for Past), Reorder */}
-                <div className="order-actions-row">
-                  {order.tab === "ongoing" && order.status !== "Cancelled" && (
-                    <button
-                      type="button"
-                      className="order-cancel-btn"
-                      onClick={() => handleCancel(order.id)}
-                    >
-                      Cancel Order
-                    </button>
-                  )}
-
-                  {order.tab === "past" && !order.ratingGiven && (
+                {/* Actions: Rate (for Past) */}
+                {order.tab === "past" && !order.ratingGiven && (
+                  <div className="order-actions-row">
                     <button
                       type="button"
                       className="order-cancel-btn"
@@ -451,16 +442,8 @@ const Orders = () => {
                     >
                       <FaStar style={{ marginRight: "4px" }} /> Rate Meal
                     </button>
-                  )}
-
-                  <button
-                    type="button"
-                    className="order-reorder-btn"
-                    onClick={() => handleReorder(order)}
-                  >
-                    <FaRedo style={{ marginRight: "6px" }} /> Reorder
-                  </button>
-                </div>
+                  </div>
+                )}
               </div>
             );
           })

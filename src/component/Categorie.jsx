@@ -135,15 +135,6 @@ const Categories = () => {
 
         {/* Slider */}
         <div className="category-slider-wrapper">
-          <button
-            type="button"
-            className="slider-arrow left-arrow"
-            onClick={() => scrollSlider("left")}
-            aria-label="Previous categories"
-          >
-            <FaChevronCircleLeft />
-          </button>
-
           <div className="fade-left"></div>
 
           <div className="category-slider" ref={sliderRef}>
@@ -174,15 +165,6 @@ const Categories = () => {
           </div>
 
           <div className="fade-right"></div>
-
-          <button
-            type="button"
-            className="slider-arrow right-arrow"
-            onClick={() => scrollSlider("right")}
-            aria-label="Next categories"
-          >
-            <FaChevronCircleRight />
-          </button>
         </div>
       </section>
 

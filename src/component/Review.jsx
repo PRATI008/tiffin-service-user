@@ -64,24 +64,23 @@ function Reviews() {
 
       <h2>What Our Customers Say</h2>
 
-      <div className="review-card">
-
-        <img
-          src={review.image}
-          alt={review.name}
-          className="review-image"
-        />
-
-        <h3>{review.name}</h3>
-
-        <div className="stars">
-          {"★".repeat(review.rating)}
-        </div>
-
-        <p>
-          "{review.text}"
-        </p>
-
+      <div className="reviews-scroll-track">
+        {reviews.map((item, idx) => (
+          <div key={idx} className="review-card">
+            <img
+              src={item.image}
+              alt={item.name}
+              className="review-image"
+            />
+            <h3>{item.name}</h3>
+            <div className="stars">
+              {"★".repeat(item.rating)}
+            </div>
+            <p>
+              "{item.text}"
+            </p>
+          </div>
+        ))}
       </div>
 
       <div className="review-dots">

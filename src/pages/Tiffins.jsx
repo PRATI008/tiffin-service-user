@@ -9,6 +9,8 @@ import Footer from "../component/Footer";
 import { FaArrowLeft, FaSearch, FaShoppingCart, FaTimes } from "react-icons/fa";
 import { useCart } from "../context/CartContext";
 import { tiffinsData } from "../data/tiffinData";
+import { tiffinAPI } from "../services/api";
+import { io } from "socket.io-client";
 
 const INITIAL_FILTERS = {
   foodType: "All",
@@ -29,6 +31,38 @@ const Tiffins = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [liveTiffins, setLiveTiffins] = useState(tiffinsData);
+
+  useEffect(() => {
+    const fetchLiveTiffins = async () => {
+      try {
+        const res = await tiffinAPI.getAll();
+        if (res.data?.success && Array.isArray(res.data.data)) {
+          setLiveTiffins(
+            res.data.data.map((t) => ({ ...t, id: t._id || t.id }))
+          );
+        }
+      } catch {
+        // fallback to tiffinsData
+      }
+    };
+    fetchLiveTiffins();
+
+    const socketUrl = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace("/api", "");
+    const socket = io(socketUrl);
+    socket.on("meal-added", (m) => {
+      const normalized = { ...m, id: m._id || m.id };
+      setLiveTiffins((prev) => [normalized, ...prev.filter((x) => x.id !== normalized.id)]);
+    });
+    socket.on("meal-updated", (m) => {
+      const normalized = { ...m, id: m._id || m.id };
+      setLiveTiffins((prev) => prev.map((x) => (x.id === normalized.id ? normalized : x)));
+    });
+    socket.on("meal-deleted", ({ id }) => {
+      setLiveTiffins((prev) => prev.filter((x) => x.id !== id && x._id !== id));
+    });
+    return () => socket.disconnect();
+  }, []);
 
   // Sync state from URL parameters on initial load / URL change
   useEffect(() => {
@@ -80,7 +114,7 @@ const Tiffins = () => {
 
   // Filter & sort logic
   const filteredTiffins = useMemo(() => {
-    let result = [...tiffinsData];
+    let result = [...liveTiffins];
 
     // 0. Favorites Filter
     if (filters.favoritesOnly) {
